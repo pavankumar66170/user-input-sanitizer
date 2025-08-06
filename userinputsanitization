@@ -1,0 +1,50 @@
+import bleach
+import re
+
+# Define allowed HTML tags and attributes for sanitization
+ALLOWED_TAGS = ['b', 'i', 'u', 'strong', 'em']
+ALLOWED_ATTRIBUTES = {'a': ['href', 'title'], 'img': ['src', 'alt']}
+
+def sanitize_input(user_input):
+    """Sanitize user input to prevent XSS by removing unsafe HTML."""
+    return bleach.clean(user_input, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRIBUTES, strip=True)
+
+def validate_email(email):
+    """Validate email format using regex."""
+    email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    return bool(re.match(email_pattern, email))
+
+def validate_name(name):
+    """Validate name: alphanumeric, spaces, and hyphens, 2-50 characters."""
+    name_pattern = r'^[a-zA-Z\s-]{2,50}$'
+    return bool(re.match(name_pattern, name))
+
+def main():
+    print("User Input Sanitization and Validation Demo")
+    
+    # Get user inputs
+    name = input("Enter your name: ")
+    email = input("Enter your email: ")
+    comment = input("Enter a comment (may include HTML): ")
+    
+    # Sanitize and validate inputs
+    sanitized_comment = sanitize_input(comment)
+    is_valid_email = validate_email(email)
+    is_valid_name = validate_name(name)
+    
+    # Display results
+    print("\nResults:")
+    print(f"Sanitized Comment: {sanitized_comment}")
+    print(f"Email Valid: {is_valid_email}")
+    print(f"Name Valid: {is_valid_name}")
+    
+    # Provide feedback
+    if not is_valid_email:
+        print("Error: Invalid email format.")
+    if not is_valid_name:
+        print("Error: Name must be 2-50 characters, only letters, spaces, or hyphens.")
+    if sanitized_comment != comment:
+        print("Warning: Comment contained unsafe HTML, which was removed.")
+
+if __name__ == "__main__":
+    main()
